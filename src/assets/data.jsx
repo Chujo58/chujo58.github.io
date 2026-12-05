@@ -49,24 +49,27 @@ export const photosCarousel = [
     },
 ];
 
-export const homeHeroSlides = photosCarousel.slice(0,4);
+export const homeHeroSlides = photosCarousel.slice(0, 4);
 
 export const navigationItems = [
     { id: "home", icon: icons.home, title: "Home" },
     { id: "projects", icon: icons.codeProject, title: "Projects" },
     { id: "photos", icon: icons.camera, title: "Photos" },
+    { id: "about", icon: icons.person, title: "About me" },
 ];
 
 import HomePage from "../pages/Home.jsx";
 import PhotosPage from "../pages/Photos.jsx";
 import ProjectsPage from "../pages/Projects.jsx";
 import CreditsPage from "../pages/Credits.jsx";
+import AboutMePage from "../pages/AboutMe.jsx";
 
 export const routes = [
     { path: "/", rootObject: <HomePage />, navId: "home" },
     { path: "/projects", rootObject: <ProjectsPage />, navId: "projects" },
     { path: "/photos", rootObject: <PhotosPage />, navId: "photos" },
     { path: "/credits", rootObject: <CreditsPage />, navId: "credits" },
+    { path: "/about", rootObject: <AboutMePage />, navId: "about" },
 ];
 
 export const loaderTimeout = 500;
