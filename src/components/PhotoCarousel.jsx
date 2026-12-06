@@ -119,7 +119,7 @@ export function HeroCarousel() {
     return (
         <div style={{position: 'relative'}}>
             <DynamicCarousel slides={homeHeroSlides} />
-            <HoverExtendedFab icon={icons.camera.outlined}>
+            <HoverExtendedFab icon={icons.camera.outlined} variant="primary">
                 See more images
             </HoverExtendedFab>
         </div>

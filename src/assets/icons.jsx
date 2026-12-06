@@ -26,6 +26,8 @@ import reloadIcon from "@material-symbols/svg-400/outlined/refresh.svg?raw";
 import reloadIconFilled from "@material-symbols/svg-400/outlined/refresh-fill.svg?raw";
 import shapeIcon from "@material-symbols/svg-400/outlined/shapes.svg?raw";
 import shapeIconFilled from "@material-symbols/svg-400/outlined/shapes-fill.svg?raw";
+import personIcon from "@material-symbols/svg-400/outlined/person.svg?raw";
+import personIconFilled from "@material-symbols/svg-400/outlined/person-fill.svg?raw";
 
 export const icons = {
     home: { outlined: homeIcon, filled: homeIconFilled },
@@ -41,5 +43,6 @@ export const icons = {
     forward: { outlined: forwardIcon, filled: forwardIconFilled },
     reload: { outlined: reloadIcon, filled: reloadIconFilled },
     newTab: { outlined: newTabIcon, filled: newTabIconFilled },
-    palette: {outlined: paletteIcon, filled: paletteIconFilled}
+    palette: {outlined: paletteIcon, filled: paletteIconFilled},
+    person: {outlined: personIcon, filled: personIconFilled},
 };
