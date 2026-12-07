@@ -275,6 +275,8 @@ export const credits = [
 import readroot_png from "./images/readroot.png";
 import bbflow_png from "./images/bbflow.png";
 import website_png from "./images/website.png";
+import hi3db_png from "./images/hi3_bot.png";
+import godot_gamejam from "./images/godot_gamejam.png";
 
 export const projectList = [
     {
@@ -288,8 +290,10 @@ export const projectList = [
     },
     {
         title: "basebandflow",
-        subtitle: "A Python CLI tool to submit jobs for the CHIME baseband pipeline",
-        description: "Some scripts and utilities to submit jobs to workflow for the CHIME baseband-analysis pipeline. This can be expanded to work on any workflow based job that uses YAML files for job configuration.",
+        subtitle:
+            "A Python CLI tool to submit jobs for the CHIME baseband pipeline",
+        description:
+            "Some scripts and utilities to submit jobs to workflow for the CHIME baseband-analysis pipeline. This can be expanded to work on any workflow based job that uses YAML files for job configuration.",
         link: "https://github.com/Chujo58/basebandflow",
         variant: "secondary",
         image: bbflow_png,
@@ -297,23 +301,59 @@ export const projectList = [
     {
         title: "This website!",
         subtitle: "My most up to date website!",
-        description: "This project has been on my todo-list for a long while, but I believe it has come along nicely! I'll keep on adding new things to it and update my photos as I take more!",
+        description:
+            "This project has been on my todo-list for a long while, but I believe it has come along nicely! I'll keep on adding new things to it and update my photos as I take more!",
         link: "https://github.com/Chujo58/chujo58.github.io",
         variant: "primary",
         image: website_png,
     },
     {
         title: "sheettrack",
-        subtitle: "Google Sheets API call bundled into a practical Python package",
-        description: "Lightweight Google Sheets helpers for tracking pipeline/job status, one row per ID. Your sheet needs an ID in column A and headers in row 1 (e.g. EID, Status, Runtime).",
+        subtitle:
+            "Google Sheets API call bundled into a practical Python package",
+        description:
+            "Lightweight Google Sheets helpers for tracking pipeline/job status, one row per ID. Your sheet needs an ID in column A and headers in row 1 (e.g. EID, Status, Runtime).",
         link: "https://github.com/Chujo58/sheettrack",
-        variant: "tertiary"
+        variant: "tertiary",
     },
     {
         title: "oscfar",
         subtitle: "OSCFAR, a bundle of peak finding methods",
-        description: "OSCFAR (Order Statistic Constant False Alarm Rate) is a radar signal processing technique used for target detection. It adaptively estimates the noise or clutter power in the vicinity of a potential target and sets a detection threshold accordingly, maintaining a constant false alarm rate regardless of the background noise characteristics.",
+        description:
+            "OSCFAR (Order Statistic Constant False Alarm Rate) is a radar signal processing technique used for target detection. It adaptively estimates the noise or clutter power in the vicinity of a potential target and sets a detection threshold accordingly, maintaining a constant false alarm rate regardless of the background noise characteristics.",
         link: "https://github.com/Chujo58/oscfar",
         variant: "primary",
+    },
+    {
+        title: "Honkai Impact DB Bot",
+        subtitle: "A database fetching Discord bot for Hoyoverse game",
+        description:
+            "This bot used HTML scrapping with bs4 for an existing database website, allowing game users to find information about in-game items without having to login. This bot got deprecated more than once due to HTML scrapping failling multiple times.",
+        link: "https://github.com/Chujo58/Honkai-Discord-Bot",
+        variant: "secondary",
+        image: hi3db_png,
+    },
+    {
+        title: "McGill COMP307",
+        subtitle: "Final project for Web Dev course",
+        description:
+            "Website for the Fall 2024 semester Web Dev competition. The goal was to create a booking site for TAs and professors to use for office hours. The website was coded from scratch and uses a XAMPP based server.",
+        link: "https://github.com/Chujo58/COMP-307-Project",
+        variant: "tertiary",
+    },
+    {
+        title: "McGill GameJam 2025",
+        subtitle: "A Titled Lobster Game",
+        description: "A Titled Lobster Game: made by sleep deprived devs over a weekend... will be updated when sleep schedule is fixed",
+        link: "https://github.com/Chujo58/GameJam2025",
+        variant: "secondary",
+        image: godot_gamejam,
+    },
+    {
+        title: "Valid Inputs",
+        subtitle: "Validated inputs for various coding languages",
+        description: "ValidInputs is a custom class I made a few years back when I was taking a C# class in CEGEP. The original code was made by my teacher, Philippe Miquelon, and was made with C# (obviously). It was during that class that I made a \"translation\", if you can even call it that, of the SaisiesConsoleValides.cs that was given to us into a Python version called ValidInputs.",
+        link: "https://github.com/Chujo58/ValidInputs",
+        variant: "tertiary"
     }
 ];
