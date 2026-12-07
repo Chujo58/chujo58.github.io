@@ -1,6 +1,19 @@
-import { useEffect,useState } from 'react';
+import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 
-const ZoomWrapper = ({ targetWidth = 1440, minZoom = 50, maxZoom = 150, children }) => {
+interface ZoomWrapperProps {
+  targetWidth?: number;
+  minZoom?: number;
+  maxZoom?: number;
+  children?: ReactNode;
+}
+
+const ZoomWrapper = ({
+  targetWidth = 1440,
+  minZoom = 50,
+  maxZoom = 150,
+  children,
+}: ZoomWrapperProps) => {
   const [zoomLevel, setZoomLevel] = useState(100);
 
   useEffect(() => {

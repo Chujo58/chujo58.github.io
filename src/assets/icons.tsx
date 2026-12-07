@@ -20,14 +20,14 @@ import newTabIcon from "@material-symbols/svg-400/outlined/open_in_new.svg?raw";
 import newTabIconFilled from "@material-symbols/svg-400/outlined/open_in_new-fill.svg?raw";
 import paletteIcon from "@material-symbols/svg-400/outlined/palette.svg?raw";
 import paletteIconFilled from "@material-symbols/svg-400/outlined/palette-fill.svg?raw";
+import personIcon from "@material-symbols/svg-400/outlined/person.svg?raw";
+import personIconFilled from "@material-symbols/svg-400/outlined/person-fill.svg?raw";
 import cameraIcon from "@material-symbols/svg-400/outlined/photo_camera.svg?raw";
 import cameraIconFilled from "@material-symbols/svg-400/outlined/photo_camera-fill.svg?raw";
 import reloadIcon from "@material-symbols/svg-400/outlined/refresh.svg?raw";
 import reloadIconFilled from "@material-symbols/svg-400/outlined/refresh-fill.svg?raw";
 import shapeIcon from "@material-symbols/svg-400/outlined/shapes.svg?raw";
 import shapeIconFilled from "@material-symbols/svg-400/outlined/shapes-fill.svg?raw";
-import personIcon from "@material-symbols/svg-400/outlined/person.svg?raw";
-import personIconFilled from "@material-symbols/svg-400/outlined/person-fill.svg?raw";
 
 export const icons = {
     home: { outlined: homeIcon, filled: homeIconFilled },

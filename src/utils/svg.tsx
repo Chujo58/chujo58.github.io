@@ -1,7 +1,18 @@
+import type { SVGProps } from "react";
 import { useLayoutEffect, useRef, useState } from 'react';
 
-export function AutoFitSvg({ d, strokeWidth = 0, ...props }) {
-  const pathRef = useRef(null);
+interface AutoFitSvgProps extends SVGProps<SVGSVGElement> {
+  d: string;
+  strokeWidth?: number;
+}
+
+interface AutoFitClipSvgProps {
+  id: string;
+  d: string;
+}
+
+export function AutoFitSvg({ d, strokeWidth = 0, ...props }: AutoFitSvgProps) {
+  const pathRef = useRef<SVGPathElement>(null);
   const [bounds, setBounds] = useState({ viewBox: '0 0 0 0', maxWidth: 0 });
 
   useLayoutEffect(() => {
@@ -32,8 +43,8 @@ export function AutoFitSvg({ d, strokeWidth = 0, ...props }) {
   );
 }
 
-export function AutoFitClipSvg({ id, d }) {
-  const pathRef = useRef(null);
+export function AutoFitClipSvg({ id, d }: AutoFitClipSvgProps) {
+  const pathRef = useRef<SVGPathElement>(null);
   const [transform, setTransform] = useState('');
 
   useLayoutEffect(() => {

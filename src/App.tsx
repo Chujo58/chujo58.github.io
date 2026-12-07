@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
 import { matchPath, Route, Routes, useLocation } from "react-router";
 
-import { routes } from "./assets/data.jsx";
-import { loaderTimeout } from "./assets/data.jsx";
-import Footer from "./components/Footer.jsx";
+import { loaderTimeout, routes } from "./assets/data";
+import Footer from "./components/Footer";
 import Loader from "./components/Loader";
-import { Navigation } from "./components/Navigation.jsx";
-import ContextMenu from "./components/SiteOptions.jsx";
-import NotFoundPage from "./pages/NotFound.jsx";
+import { Navigation } from "./components/Navigation";
+import ContextMenu from "./components/SiteOptions";
+import NotFoundPage from "./pages/NotFound";
 
-function RouteLoader({ pageReady }) {
+function RouteLoader({ pageReady }: { pageReady: boolean }) {
     const [timeoutElapsed, setTimeoutElapsed] = useState(false);
 
     useEffect(() => {
@@ -44,7 +43,11 @@ export function App() {
                 <main className="main-content">
                     <Routes>
                         {routes.map((route) => (
-                            <Route path={route.path} element={route.rootObject} />
+                            <Route
+                                key={route.path}
+                                path={route.path}
+                                element={route.rootObject}
+                            />
                         ))}
                         <Route path="*" element={<NotFoundPage />} />
                     </Routes>

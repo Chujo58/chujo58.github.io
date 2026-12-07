@@ -9,7 +9,10 @@ import { setMode, useThemeMode } from "../theme";
 import { getLavaState, setLavaMode } from "../utils/lavaMode";
 
 // Read the Navigation API (Chromium only). Returns null when unsupported.
-function readNativeHistory() {
+function readNativeHistory(): {
+    canGoBack: boolean;
+    canGoForward: boolean;
+} | null {
     const navigation = window.navigation;
     return navigation
         ? {
@@ -35,7 +38,7 @@ export default function ContextMenu() {
     }));
     const darkMode = useThemeMode() === "dark";
     const [lavaEnabled, setLavaEnabled] = useState(getLavaState);
-    const menuRef = useRef(null);
+    const menuRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
         if (!navigation) return;
@@ -52,7 +55,7 @@ export default function ContextMenu() {
             );
     }, [navigation]);
 
-    const openMenu = useCallback((x, y) => {
+    const openMenu = useCallback((x: number, y: number) => {
         setPos({ x, y });
         setLavaEnabled(getLavaState());
         // Read fresh values every time the menu opens so they are never stale.
@@ -70,18 +73,21 @@ export default function ContextMenu() {
     }
 
     useEffect(() => {
-        function handleContextMenu(event) {
+        function handleContextMenu(event: MouseEvent) {
             event.preventDefault();
             openMenu(event.clientX, event.clientY);
         }
 
-        function handlePointerDown(event) {
-            if (!menuRef.current?.contains(event.target)) {
+        function handlePointerDown(event: PointerEvent) {
+            if (
+                !(event.target instanceof Node) ||
+                !menuRef.current?.contains(event.target)
+            ) {
                 setVisible(false);
             }
         }
 
-        function handleKeyDown(event) {
+        function handleKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape" && visible) {
                 setVisible(false);
             }

@@ -1,8 +1,18 @@
 import { Card } from "material/react";
 
+import type {
+    ProjectCommitData,
+    ProjectData,
+    ProjectLanguageData,
+} from "../assets/data";
 import githubIcon from "../assets/github.svg?raw";
 import HoverExtendedFab from "./HoverExtendedFab";
 import LanguageIcon from "./LanguageIcon";
+
+interface ProjectCardProps extends ProjectData {
+    languageData: ProjectLanguageData;
+    lastCommitData: ProjectCommitData;
+}
 
 export default function Project({
     title,
@@ -13,7 +23,7 @@ export default function Project({
     image,
     languageData,
     lastCommitData,
-}) {
+}: ProjectCardProps) {
     const { status, languages, error } = languageData;
     const {
         status: commitStatus,

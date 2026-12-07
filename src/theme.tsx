@@ -1,6 +1,11 @@
-import { applyScheme,createScheme } from "material/theme";
+import {
+    applyScheme,
+    createScheme,
+    type Hct,
+    type SchemeMode,
+} from "material/theme";
 import { sourceColorFromImage } from "material/theme/image";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 
 // Dark mode flipper
 const KEY = "theme-mode";
@@ -12,8 +17,8 @@ const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const THEME_MODE_CHANGE_EVENT = "theme-mode-change";
 export const IMAGE_THEME_CHANGE_EVENT = "image-theme-change";
 
-let currentSeed = DEFAULT_SEED;
-const themeImageCache = new Map();
+let currentSeed: string | Hct = DEFAULT_SEED;
+const themeImageCache = new Map<string, Promise<HTMLImageElement>>();
 
 function saved() {
     try {
@@ -41,11 +46,11 @@ export function getSelectedImageThemeId() {
     }
 }
 
-export function getMode() {
-    return root.dataset.themeMode ?? (systemDark.matches ? "dark" : "light");
+export function getMode(): SchemeMode {
+    return root.dataset.themeMode === "dark" ? "dark" : "light";
 }
 
-export function setMode(mode) {
+export function setMode(mode: SchemeMode) {
     root.dataset.themeMode = mode;
     try {
         localStorage.setItem(KEY, mode);
@@ -58,7 +63,13 @@ export function setMode(mode) {
 
 // Call once at startup, before React renders
 export function initThemeMode() {
-    root.dataset.themeMode = saved() ?? (systemDark.matches ? "dark" : "light");
+    const savedMode = saved();
+    root.dataset.themeMode =
+        savedMode === "dark" || savedMode === "light"
+            ? savedMode
+            : systemDark.matches
+              ? "dark"
+              : "light";
     const imageSeed = savedImageSeed();
     if (imageSeed) {
         currentSeed = imageSeed;
@@ -74,7 +85,11 @@ export function initThemeMode() {
     });
 }
 
-export async function applyImageTheme(image, id, isCurrent = () => true) {
+export async function applyImageTheme(
+    image: HTMLImageElement,
+    id: string,
+    isCurrent: () => boolean = () => true,
+) {
     const seed = await sourceColorFromImage(image);
     if (!isCurrent()) return;
     currentSeed = seed;
@@ -85,7 +100,7 @@ export async function applyImageTheme(image, id, isCurrent = () => true) {
     );
 }
 
-export async function selectImageTheme(image, id) {
+export async function selectImageTheme(image: HTMLImageElement, id: string) {
     const seed = await sourceColorFromImage(image);
     currentSeed = seed;
     saveImageTheme(seed, id);
@@ -95,7 +110,7 @@ export async function selectImageTheme(image, id) {
     );
 }
 
-function saveImageTheme(seed, id) {
+function saveImageTheme(seed: Hct, id: string) {
     const argb = seed.toInt() >>> 0;
     try {
         localStorage.setItem(
@@ -108,31 +123,35 @@ function saveImageTheme(seed, id) {
     }
 }
 
-export function createThemeImage(src, size = 128) {
+export function createThemeImage(
+    src: string,
+    size = 128,
+): Promise<HTMLImageElement> {
     const key = `${src}:${size}`;
-    if (!themeImageCache.has(key)) {
-        const imagePromise = (async () => {
-            const image = new Image();
-            image.src = src;
-            await image.decode();
+    const cachedImage = themeImageCache.get(key);
+    if (cachedImage) return cachedImage;
 
-            const scale = size / Math.max(image.naturalWidth, image.naturalHeight);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(image.naturalWidth * scale);
-            canvas.height = Math.round(image.naturalHeight * scale);
-            const context = canvas.getContext("2d");
-            if (!context) throw new Error("Could not create theme image canvas");
-            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const imagePromise = (async () => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
 
-            const smallImage = new Image();
-            smallImage.src = canvas.toDataURL();
-            await smallImage.decode();
-            return smallImage;
-        })();
-        themeImageCache.set(key, imagePromise);
-        imagePromise.catch(() => themeImageCache.delete(key));
-    }
-    return themeImageCache.get(key);
+        const scale = size / Math.max(image.naturalWidth, image.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(image.naturalWidth * scale);
+        canvas.height = Math.round(image.naturalHeight * scale);
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Could not create theme image canvas");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const smallImage = new Image();
+        smallImage.src = canvas.toDataURL();
+        await smallImage.decode();
+        return smallImage;
+    })();
+    themeImageCache.set(key, imagePromise);
+    imagePromise.catch(() => themeImageCache.delete(key));
+    return imagePromise;
 }
 
 function applyCurrentScheme() {
@@ -154,7 +173,7 @@ export function useThemeMode() {
     return mode;
 }
 
-export function useIsDesktop(breakpoint = 1024) {
+export function useIsDesktop(breakpoint = 1024): boolean {
     const [isDesktop, setIsDesktop] = useState(
         () => window.innerWidth >= breakpoint,
     );
@@ -163,7 +182,8 @@ export function useIsDesktop(breakpoint = 1024) {
         const mediaQuery = window.matchMedia(`(min-width: ${breakpoint}px)`);
 
         // Update state whenever the viewport crosses the breakpoint
-        const handleChange = (event) => setIsDesktop(event.matches);
+        const handleChange = (event: MediaQueryListEvent) =>
+            setIsDesktop(event.matches);
 
         mediaQuery.addEventListener("change", handleChange);
         return () => mediaQuery.removeEventListener("change", handleChange);

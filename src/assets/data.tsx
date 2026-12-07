@@ -1,4 +1,5 @@
 import { Github, GoogleFonts, MaterialDesign, Npm } from "@thesvg/react";
+import type { ReactNode } from "react";
 
 import { icons } from "./icons";
 import dsc_0074 from "./photography/DSC_0074_web.jpg";
@@ -8,7 +9,79 @@ import treeImg from "./photography/DSC_4698 - Version Web.jpg";
 import moonImg from "./photography/Lune_CP 211119 (6) - Version Web.jpg";
 import snowImg from "./photography/winter_web.png";
 
-export const photosCarousel = [
+export interface PhotoSlide {
+    id: string;
+    src: string;
+    title: string;
+    description: string;
+    yoff?: string;
+}
+
+export interface NavigationItem {
+    id: string;
+    icon: { outlined: string; filled: string };
+    title: string;
+}
+
+export interface RouteConfig {
+    path: string;
+    rootObject: ReactNode;
+    navId?: string;
+}
+
+export interface FooterLink {
+    id: string;
+    path: string;
+    name: string;
+    newTab?: boolean;
+    logo?: ReactNode;
+}
+
+export interface CreditItem {
+    title: string;
+    link: string;
+    logo: ReactNode;
+    opacity: string;
+    text: ReactNode;
+    align?: "left" | "right";
+}
+
+export interface CreditSection {
+    name: string;
+    childObjects: CreditItem[];
+}
+
+export type ProjectColorVariant = "primary" | "secondary" | "tertiary";
+
+export interface ProjectData {
+    title: string;
+    subtitle: string;
+    description: string;
+    link: string;
+    variant: ProjectColorVariant;
+    image?: string;
+}
+
+export type ProjectLoadStatus = "loading" | "loaded" | "error";
+
+export interface ProjectLanguage {
+    name: string;
+    percentage: number;
+}
+
+export interface ProjectLanguageData {
+    status: ProjectLoadStatus;
+    languages: ProjectLanguage[];
+    error: string;
+}
+
+export interface ProjectCommitData {
+    status: ProjectLoadStatus;
+    date: string | null;
+    error: string;
+}
+
+export const photosCarousel: PhotoSlide[] = [
     {
         id: "moon",
         src: moonImg,
@@ -51,20 +124,20 @@ export const photosCarousel = [
 
 export const homeHeroSlides = photosCarousel.slice(0, 4);
 
-export const navigationItems = [
+export const navigationItems: NavigationItem[] = [
     { id: "home", icon: icons.home, title: "Home" },
     { id: "projects", icon: icons.codeProject, title: "Projects" },
     { id: "photos", icon: icons.camera, title: "Photos" },
     { id: "about", icon: icons.person, title: "About me" },
 ];
 
-import HomePage from "../pages/Home.jsx";
-import PhotosPage from "../pages/Photos.jsx";
-import ProjectsPage from "../pages/Projects.jsx";
-import CreditsPage from "../pages/Credits.jsx";
-import AboutMePage from "../pages/AboutMe.jsx";
+import AboutMePage from "../pages/AboutMe";
+import CreditsPage from "../pages/Credits";
+import HomePage from "../pages/Home";
+import PhotosPage from "../pages/Photos";
+import ProjectsPage from "../pages/Projects";
 
-export const routes = [
+export const routes: RouteConfig[] = [
     { path: "/", rootObject: <HomePage />, navId: "home" },
     { path: "/projects", rootObject: <ProjectsPage />, navId: "projects" },
     { path: "/photos", rootObject: <PhotosPage />, navId: "photos" },
@@ -75,10 +148,10 @@ export const routes = [
 export const loaderTimeout = 500;
 
 // Footer stuff
-export const footerLeftLinks = [
+export const footerLeftLinks: FooterLink[] = [
     { id: "credits", path: "/credits", name: "Credits" },
 ];
-export const footerRightLinks = [
+export const footerRightLinks: FooterLink[] = [
     {
         id: "m3",
         path: "https://m3.material.io",
@@ -96,7 +169,7 @@ export const footerRightLinks = [
 ];
 
 // Credits stuff
-export const credits = [
+export const credits: CreditSection[] = [
     {
         name: "Site Design",
         childObjects: [
@@ -272,13 +345,13 @@ export const credits = [
     },
 ];
 
-import readroot_png from "./images/readroot.png";
 import bbflow_png from "./images/bbflow.png";
-import website_png from "./images/website.png";
-import hi3db_png from "./images/hi3_bot.png";
 import godot_gamejam from "./images/godot_gamejam.png";
+import hi3db_png from "./images/hi3_bot.png";
+import readroot_png from "./images/readroot.png";
+import website_png from "./images/website.png";
 
-export const projectList = [
+export const projectList: ProjectData[] = [
     {
         title: "ReadROOT",
         subtitle: "A Python GUI tool to go along CAEN CoMPASS software",

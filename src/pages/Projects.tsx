@@ -4,14 +4,32 @@ import { Python } from "@thesvg/react";
 import { Card, Search, SearchSuggestion } from "material/react";
 import { useEffect, useMemo, useState } from "react";
 
-import { projectList } from "../assets/data";
+import {
+    type ProjectCommitData,
+    type ProjectData,
+    type ProjectLanguageData,
+    projectList,
+} from "../assets/data";
 import { icons } from "../assets/icons";
 import screenshot from "../assets/images/screenie_git.png";
 import HoverExtendedFab from "../components/HoverExtendedFab";
 import LanguageIcon from "../components/LanguageIcon";
 import Project from "../components/ProjectCard";
 
-function getGitHubApiRepositoryPath(repositoryLink) {
+interface SearchSuggestionData {
+    text: string;
+    value: string;
+    group: string;
+}
+
+type LanguageDataByProject = Record<string, ProjectLanguageData>;
+type CommitDataByProject = Record<string, ProjectCommitData>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null;
+}
+
+function getGitHubApiRepositoryPath(repositoryLink: string): string {
     if (typeof repositoryLink !== "string") {
         throw new Error("Missing GitHub repository URL.");
     }
@@ -36,7 +54,10 @@ function getGitHubApiRepositoryPath(repositoryLink) {
     )}`;
 }
 
-async function fetchGitHubApiJson(endpoint, signal) {
+async function fetchGitHubApiJson(
+    endpoint: string,
+    signal: AbortSignal,
+): Promise<unknown> {
     const response = await fetch(`https://api.github.com${endpoint}`, {
         headers: {
             Accept: "application/vnd.github+json",
@@ -52,7 +73,7 @@ async function fetchGitHubApiJson(endpoint, signal) {
     return response.json();
 }
 
-function getSearchSnippet(text, query) {
+function getSearchSnippet(text: string, query: string): string {
     const matchIndex = text.toLowerCase().indexOf(query);
     if (matchIndex === -1) return text.slice(0, 60);
 
@@ -64,11 +85,11 @@ function getSearchSnippet(text, query) {
 }
 
 function getProjectSearchSuggestions(
-    query,
-    languageDataByProject,
-    availableLanguages,
-    projects,
-) {
+    query: string,
+    languageDataByProject: LanguageDataByProject,
+    availableLanguages: string[],
+    projects: ProjectData[],
+): SearchSuggestionData[] {
     const projectSuggestions = projects.flatMap((project) => {
         const languages = languageDataByProject[project.link].languages.map(
             ({ name }) => name,
@@ -113,16 +134,17 @@ function getProjectSearchSuggestions(
 }
 
 export default function ProjectsPage() {
-    const [languageDataByProject, setLanguageDataByProject] = useState(() =>
-        Object.fromEntries(
+    const [languageDataByProject, setLanguageDataByProject] =
+        useState<LanguageDataByProject>(() =>
+            Object.fromEntries(
             projectList.map(({ link }) => [
                 link,
                 { status: "loading", languages: [], error: "" },
             ]),
-        ),
-    );
+            ),
+        );
     const [lastCommitDataByProject, setLastCommitDataByProject] = useState(
-        () =>
+        (): CommitDataByProject =>
             Object.fromEntries(
                 projectList.map(({ link }) => [
                     link,
@@ -131,7 +153,7 @@ export default function ProjectsPage() {
             ),
     );
     const [searchTerm, setSearchTerm] = useState("");
-    const [selectedLanguages, setSelectedLanguages] = useState([]);
+    const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -151,10 +173,14 @@ export default function ProjectsPage() {
                         throw new Error("GitHub returned invalid language data.");
                     }
 
-                    const languageEntries = Object.entries(bytesByLanguage)
+                    const languageEntries = Object.entries(
+                        bytesByLanguage as Record<string, unknown>,
+                    )
                         .filter(
-                            ([, bytes]) =>
-                                Number.isFinite(bytes) && bytes > 0,
+                            (entry): entry is [string, number] =>
+                                typeof entry[1] === "number" &&
+                                Number.isFinite(entry[1]) &&
+                                entry[1] > 0,
                         )
                         .sort(([, bytesA], [, bytesB]) => bytesB - bytesA);
                     const totalBytes = languageEntries.reduce(
@@ -193,29 +219,46 @@ export default function ProjectsPage() {
 
             const loadLatestCommit = async () => {
                 try {
-                    const commits = await fetchGitHubApiJson(
+                    const commitResponse = await fetchGitHubApiJson(
                         `${getGitHubApiRepositoryPath(project.link)}/commits?per_page=1`,
                         controller.signal,
                     );
-                    if (!Array.isArray(commits)) {
+                    if (!Array.isArray(commitResponse)) {
                         throw new Error("GitHub returned invalid commit data.");
                     }
 
-                    const latestCommit = commits[0]?.commit;
-                    if (commits.length > 0 && !latestCommit) {
+                    const firstCommit = commitResponse[0];
+                    const commitEntry = isRecord(firstCommit) ? firstCommit : null;
+                    const latestCommit =
+                        commitEntry && isRecord(commitEntry.commit)
+                            ? commitEntry.commit
+                            : null;
+                    if (commitResponse.length > 0 && !latestCommit) {
                         throw new Error("GitHub returned invalid commit data.");
                     }
-                    const date =
-                        latestCommit?.author?.date ??
-                        latestCommit?.committer?.date ??
+                    const author = latestCommit
+                        ? isRecord(latestCommit.author)
+                            ? latestCommit.author
+                            : null
+                        : null;
+                    const committer = latestCommit
+                        ? isRecord(latestCommit.committer)
+                            ? latestCommit.committer
+                            : null
+                        : null;
+                    const dateCandidate =
+                        author?.date ??
+                        committer?.date ??
                         null;
                     if (
                         latestCommit &&
-                        (typeof date !== "string" ||
-                            !Number.isFinite(Date.parse(date)))
+                        (typeof dateCandidate !== "string" ||
+                            !Number.isFinite(Date.parse(dateCandidate)))
                     ) {
                         throw new Error("GitHub returned an invalid commit date.");
                     }
+                    const date =
+                        typeof dateCandidate === "string" ? dateCandidate : null;
 
                     setLastCommitDataByProject((current) => ({
                         ...current,
@@ -314,7 +357,7 @@ export default function ProjectsPage() {
         return matchesSearch && matchesLanguages;
     });
 
-    function toggleLanguage(language) {
+    function toggleLanguage(language: string) {
         setSelectedLanguages((current) =>
             current.includes(language)
                 ? current.filter((selected) => selected !== language)
@@ -383,10 +426,10 @@ export default function ProjectsPage() {
                             ariaLabel="Search by project name, description, or language"
                             placeholder="Search projects"
                             value={searchTerm}
-                            onInput={(event) =>
+                            onInput={(event: { detail: { value: string } }) =>
                                 setSearchTerm(event.detail.value)
                             }
-                            onSelect={(event) =>
+                            onSelect={(event: { detail: { value: string } }) =>
                                 setSearchTerm(event.detail.value)
                             }
                         >

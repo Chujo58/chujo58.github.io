@@ -1,7 +1,28 @@
 import "../styles/hoverExtendedFab.css";
 
 import { ExtendedFab } from "material/react";
+import type { ComponentProps, ComponentRef, ReactNode } from "react";
 import { useLayoutEffect, useRef, useState } from "react";
+
+type ExtendedFabProps = ComponentProps<typeof ExtendedFab>;
+type HoverExtendedFabProps = Omit<
+    ExtendedFabProps,
+    | "children"
+    | "className"
+    | "onClick"
+    | "onPointerEnter"
+    | "onPointerLeave"
+    | "onFocus"
+    | "onBlur"
+> & {
+    children?: ReactNode;
+    className?: string;
+    onClick?: ExtendedFabProps["onClick"];
+    onPointerEnter?: ExtendedFabProps["onPointerEnter"];
+    onPointerLeave?: ExtendedFabProps["onPointerLeave"];
+    onFocus?: ExtendedFabProps["onFocus"];
+    onBlur?: ExtendedFabProps["onBlur"];
+};
 
 export default function HoverExtendedFab({
     children,
@@ -12,16 +33,16 @@ export default function HoverExtendedFab({
     onFocus,
     onBlur,
     ...props
-}) {
-    const fabRef = useRef(null);
+}: HoverExtendedFabProps) {
+    const fabRef = useRef<ComponentRef<typeof ExtendedFab>>(null);
     const [fabHovered, setFabHovered] = useState(false);
     const [fabFocused, setFabFocused] = useState(false);
 
     useLayoutEffect(() => {
         if (fabHovered || fabFocused) {
-            fabRef.current?.expand();
+            fabRef.current?.component?.expand();
         } else {
-            fabRef.current?.collapse();
+            fabRef.current?.component?.collapse();
         }
     }, [fabHovered, fabFocused]);
 

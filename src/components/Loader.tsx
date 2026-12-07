@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { loadingMessages } from "../assets/funnyLoading";
 
-export default function Loader({ visible }) {
+export default function Loader({ visible }: { visible: boolean }) {
     const [messagePicked] = useState(
         () => loadingMessages[Math.floor(Math.random() * loadingMessages.length)],
     );

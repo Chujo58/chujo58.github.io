@@ -1,6 +1,7 @@
 import "../styles/carousel.css";
 
 import { Carousel, CarouselItem } from "material/react";
+import type { ComponentRef } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { homeHeroSlides } from "../assets/data";
@@ -13,7 +14,9 @@ import {
 } from "../theme";
 import HoverExtendedFab from "./HoverExtendedFab";
 
-export function DynamicCarousel({ slides }) {
+type PhotoSlide = (typeof homeHeroSlides)[number];
+
+export function DynamicCarousel({ slides }: { slides: PhotoSlide[] }) {
     const [activeSlide, setActiveSlide] = useState(() => {
         const selectedId = getSelectedImageThemeId();
         const selectedIndex = slides.findIndex(
@@ -21,15 +24,16 @@ export function DynamicCarousel({ slides }) {
         );
         return selectedIndex === -1 ? 0 : selectedIndex;
     });
-    const smallImgs = useRef({});
-    const carouselRef = useRef(null);
+    const smallImgs = useRef<Record<string, HTMLImageElement>>({});
+    const carouselRef = useRef<ComponentRef<typeof Carousel>>(null);
 
     const active = slides[Number(activeSlide)] ?? slides[0];
 
     useEffect(() => {
-        function selectThemeSlide(event) {
+        function selectThemeSlide(event: Event) {
+            const { id } = (event as CustomEvent<{ id: string }>).detail;
             const index = slides.findIndex(
-                (slide) => slide.id === event.detail.id,
+                (slide) => slide.id === id,
             );
             if (index !== -1) setActiveSlide(index);
         }
@@ -56,7 +60,7 @@ export function DynamicCarousel({ slides }) {
 
         const updateImagePositions = () => {
             shadowRoot
-                .querySelectorAll('[part~="image"]')
+                .querySelectorAll<HTMLElement>('[part~="image"]')
                 .forEach((image, index) => {
                     const yoff = slides[index]?.yoff;
                     if (yoff) image.style.setProperty("--yoff", yoff);

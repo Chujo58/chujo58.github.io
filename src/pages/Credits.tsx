@@ -4,12 +4,13 @@
 import "../styles/credits.css";
 import "../styles/shapes.css";
 
+import type { CSSProperties, ReactNode } from "react";
 // import { MaterialDesign, Npm } from "@thesvg/react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
+import { credits } from "../assets/data";
 import { SHAPES } from "../assets/shape-paths";
 import { AutoFitSvg } from "../utils/svg";
-import { credits } from "../assets/data";
 
 const shapeValues = [
     SHAPES.Square,
@@ -37,6 +38,15 @@ const shapeValues = [
 ];
 // const shapeValues = Object.values(SHAPES);
 
+interface CreditProps {
+    title: string;
+    logo: ReactNode;
+    link: string;
+    children?: ReactNode;
+    align?: "left" | "right";
+    backgroundOpacity?: string;
+}
+
 function Credit({
     title,
     logo,
@@ -44,7 +54,7 @@ function Credit({
     children,
     align = "left",
     backgroundOpacity = "0%",
-}) {
+}: CreditProps) {
     const [shapePicked] = useState(
         () => shapeValues[Math.floor(Math.random() * shapeValues.length)],
     );
@@ -52,7 +62,7 @@ function Credit({
     return (
         <div
             className={`credit-block${align === "right" ? " credit-block-right" : ""}`}
-            style={{ "--opacity": backgroundOpacity }}
+            style={{ "--opacity": backgroundOpacity } as CSSProperties}
         >
             {align === "left" && (
                 <div className="credit-logo-block">
@@ -98,22 +108,21 @@ export default function CreditsPage() {
         <>
             <h1 className="display hero">Credits</h1>
             {credits.map((section) => (
-                <>
+                <Fragment key={section.name}>
                     <h2 className="section">{section.name}</h2>
-                    <>
-                        {section.childObjects.map((credit) => (
-                            <Credit
-                                title={credit.title}
-                                link={credit.link}
-                                logo={credit.logo}
-                                backgroundOpacity={credit.opacity}
-                                align={credit.align}
-                            >
-                                {credit.text}
-                            </Credit>
-                        ))}
-                    </>
-                </>
+                    {section.childObjects.map((credit) => (
+                        <Credit
+                            key={credit.title}
+                            title={credit.title}
+                            link={credit.link}
+                            logo={credit.logo}
+                            backgroundOpacity={credit.opacity}
+                            align={credit.align}
+                        >
+                            {credit.text}
+                        </Credit>
+                    ))}
+                </Fragment>
             ))}
         </>
     );

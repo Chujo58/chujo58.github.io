@@ -4,6 +4,7 @@ import { IconButton,NavigationRail, NavigationRailItem } from "material/react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 
+import type { PhotoSlide } from "../assets/data";
 import { homeHeroSlides, navigationItems, routes } from "../assets/data";
 import { icons } from "../assets/icons";
 import {
@@ -23,7 +24,7 @@ function ThemeModeButton() {
             variant="tonal"
             toggle
             selected={dark}
-            onChange={(e) => {
+            onChange={(e: { detail: { selected: boolean } }) => {
                 const isDark = e.detail.selected;
                 setMode(isDark ? "dark" : "light");
             }}
@@ -42,12 +43,13 @@ function ThemeImageSelector() {
     );
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const selectorRef = useRef(null);
-    const panelRef = useRef(null);
+    const selectorRef = useRef<HTMLDivElement>(null);
+    const panelRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
-        function syncSelectedImage(event) {
-            setSelectedImageId(event.detail.id);
+        function syncSelectedImage(event: Event) {
+            const { id } = (event as CustomEvent<{ id: string }>).detail;
+            setSelectedImageId(id);
         }
 
         window.addEventListener(IMAGE_THEME_CHANGE_EVENT, syncSelectedImage);
@@ -58,11 +60,16 @@ function ThemeImageSelector() {
     useEffect(() => {
         if (!open) return;
 
-        function handlePointerDown(event) {
-            if (!selectorRef.current?.contains(event.target)) setOpen(false);
+        function handlePointerDown(event: PointerEvent) {
+            if (
+                !(event.target instanceof Node) ||
+                !selectorRef.current?.contains(event.target)
+            ) {
+                setOpen(false);
+            }
         }
 
-        function handleKeyDown(event) {
+        function handleKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") {
                 setOpen(false);
                 document.getElementById("theme-selector-trigger")?.focus();
@@ -78,7 +85,7 @@ function ThemeImageSelector() {
         };
     }, [open]);
 
-    async function chooseImageTheme(slide) {
+    async function chooseImageTheme(slide: PhotoSlide) {
         setLoading(true);
         setError("");
         try {
@@ -107,7 +114,9 @@ function ThemeImageSelector() {
                 aria-controls="theme-image-selector-panel"
                 selected={open}
                 toggle
-                onChange={(event) => setOpen(event.detail.selected)}
+                onChange={(event: { detail: { selected: boolean } }) =>
+                    setOpen(event.detail.selected)
+                }
             />
             {open && (
                 <section
@@ -144,7 +153,16 @@ function ThemeImageSelector() {
     );
 }
 
-function NavigationRailItems({ value, onChange }) {
+interface NavigationSelectionEvent {
+    detail: { value: string };
+}
+
+interface NavigationRailProps {
+    value: string;
+    onChange: (event: NavigationSelectionEvent) => void;
+}
+
+function NavigationRailItems({ value, onChange }: NavigationRailProps) {
     return (
         <NavigationRail
             value={value}
@@ -168,7 +186,7 @@ function NavigationRailItems({ value, onChange }) {
     );
 }
 
-function MobileNavBar({ value, onChange }) {
+function MobileNavBar({ value, onChange }: NavigationRailProps) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -186,7 +204,7 @@ function MobileNavBar({ value, onChange }) {
                 layout="modal"
                 expanded={open}
                 value={value}
-                onChange={(event) => {
+                onChange={(event: NavigationSelectionEvent) => {
                     onChange(event);
                     setOpen(false);
                 }}
@@ -228,7 +246,7 @@ export function Navigation() {
     const value =
         routes.find((route) => route.path === location.pathname)?.navId ?? "";
 
-    function handleNavigationChange(event) {
+    function handleNavigationChange(event: NavigationSelectionEvent) {
         const route = routes.find((item) => item.navId === event.detail.value);
         if (route) navigate(route.path);
     }

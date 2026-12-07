@@ -1,11 +1,12 @@
 import "../styles/home.css";
 
+import { Button } from "material/react";
+import { useNavigate } from "react-router";
+
 import photo from "../assets/ely_music.jpg";
+import { icons } from "../assets/icons";
 import { SHAPES } from "../assets/shape-paths";
 import { AutoFitClipSvg, AutoFitSvg } from "../utils/svg";
-import { Button } from "material/react";
-import { icons } from "../assets/icons";
-import { useNavigate } from "react-router";
 
 // H1 with the hi my name is  then paragraph with the details ish and on the right the softburst + 9-side cookie with my picture?
 export default function AboutMe() {
@@ -29,7 +30,7 @@ export default function AboutMe() {
                     study Fast Radio bursts, super bright flashes of radio light
                     coming from a galaxy far far away...
                 </p>
-                <div style={{gap: '1rem', display: 'flex'}}>
+                <div style={{ gap: "1rem", display: "flex" }}>
                     <Button
                         icon={icons.person.filled}
                         onClick={(event) => {
