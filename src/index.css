@@ -2,6 +2,11 @@
 :root {
     font-size: 18px;
     line-height: 145%;
+    --site-content-padding: 1rem;
+    scrollbar-color:
+        var(--mtrl-sys-color-outline-variant)
+        var(--mtrl-sys-color-surface-container-low);
+    scrollbar-width: thin;
 
     @media (max-width: 1023px) {
         font-size: 16px;
@@ -14,6 +19,25 @@
             padding-top: 56px;
         }
     }
+}
+
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--mtrl-sys-color-surface-container-low);
+}
+
+::-webkit-scrollbar-thumb {
+    border: 3px solid var(--mtrl-sys-color-surface-container-low);
+    border-radius: 999px;
+    background: var(--mtrl-sys-color-outline-variant);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--mtrl-sys-color-primary);
 }
 
 .lava {
@@ -53,11 +77,18 @@ body {
     min-height: 100vh;
 }
 
+.content-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
 .main-content {
     flex: 1;
     min-width: 0;
     container-type: inline-size;
-    padding: 1rem;
+    padding: var(--site-content-padding);
 }
 
 /* Buttons stuff */

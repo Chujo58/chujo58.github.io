@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Route, Routes, useLocation } from "react-router";
+import { matchPath, Route, Routes, useLocation } from "react-router";
 
 import { routes } from "./assets/data.jsx";
 import { loaderTimeout } from "./assets/data.jsx";
@@ -24,6 +24,9 @@ function RouteLoader({ pageReady }) {
 export function App() {
     const [pageReady, setPageReady] = useState(document.readyState === "complete");
     const { pathname } = useLocation();
+    const isKnownRoute = routes.some((route) =>
+        matchPath({ path: route.path, end: true }, pathname),
+    );
 
     // Initial page load: wait for assets (fonts, images) to finish
     useEffect(() => {
@@ -35,17 +38,19 @@ export function App() {
     return (
         <div className="app-layout">
             <RouteLoader key={pathname} pageReady={pageReady} />
-            <Navigation />
+            {isKnownRoute && <Navigation />}
             <ContextMenu />
-            <main className="main-content">
-                <Routes>
-                    {routes.map((route) => (
-                        <Route path={route.path} element={route.rootObject} />
-                    ))}
-                    <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-                <Footer/>
-            </main>
+            <div className="content-column">
+                <main className="main-content">
+                    <Routes>
+                        {routes.map((route) => (
+                            <Route path={route.path} element={route.rootObject} />
+                        ))}
+                        <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                </main>
+                <Footer />
+            </div>
         </div>
     );
 }
