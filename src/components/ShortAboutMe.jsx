@@ -29,10 +29,27 @@ export default function AboutMe() {
                     study Fast Radio bursts, super bright flashes of radio light
                     coming from a galaxy far far away...
                 </p>
-                <Button icon={icons.person.filled} onClick={(event) => {
-                    event.preventDefault();
-                    navigate("/about");
-                }}>More about me!</Button>
+                <div style={{gap: '1rem', display: 'flex'}}>
+                    <Button
+                        icon={icons.person.filled}
+                        onClick={(event) => {
+                            event.preventDefault();
+                            navigate("/about");
+                        }}
+                    >
+                        More about me!
+                    </Button>
+                    <Button
+                        icon={icons.codeProject.outlined}
+                        variant="tonal"
+                        onClick={(event) => {
+                            event.preventDefault();
+                            navigate("/projects");
+                        }}
+                    >
+                        My projects!
+                    </Button>
+                </div>
             </div>
             <div className="pfp-block">
                 <AutoFitSvg
@@ -40,10 +57,7 @@ export default function AboutMe() {
                     className="m3-shape-spin pfp-bg"
                     style={{ width: "75%", maxWidth: "none", height: "auto" }}
                 ></AutoFitSvg>
-                <AutoFitClipSvg
-                    id="pfp-clip"
-                    d={SHAPES.Cookie9Sided}
-                />
+                <AutoFitClipSvg id="pfp-clip" d={SHAPES.Cookie9Sided} />
                 <img
                     src={photo}
                     alt="Portrait of Chloé"

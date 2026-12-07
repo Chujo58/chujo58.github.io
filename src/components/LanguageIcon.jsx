@@ -38,6 +38,7 @@ const languageIcons = {
     Rust,
     Swift,
     TypeScript: Typescript,
+    Shell: Bash
 };
 
 export default function LanguageIcon({ name }) {

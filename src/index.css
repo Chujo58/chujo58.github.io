@@ -93,5 +93,5 @@ body {
 
 /* Buttons stuff */
 m-button::part(icon) {
-    fill: var(--mtrl-sys-color-on-primary);
+    fill: currentColor;
 }

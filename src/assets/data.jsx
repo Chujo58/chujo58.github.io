@@ -301,5 +301,19 @@ export const projectList = [
         link: "https://github.com/Chujo58/chujo58.github.io",
         variant: "primary",
         image: website_png,
+    },
+    {
+        title: "sheettrack",
+        subtitle: "Google Sheets API call bundled into a practical Python package",
+        description: "Lightweight Google Sheets helpers for tracking pipeline/job status, one row per ID. Your sheet needs an ID in column A and headers in row 1 (e.g. EID, Status, Runtime).",
+        link: "https://github.com/Chujo58/sheettrack",
+        variant: "tertiary"
+    },
+    {
+        title: "oscfar",
+        subtitle: "OSCFAR, a bundle of peak finding methods",
+        description: "OSCFAR (Order Statistic Constant False Alarm Rate) is a radar signal processing technique used for target detection. It adaptively estimates the noise or clutter power in the vicinity of a potential target and sets a detection threshold accordingly, maintaining a constant false alarm rate regardless of the background noise characteristics.",
+        link: "https://github.com/Chujo58/oscfar",
+        variant: "primary",
     }
 ];
