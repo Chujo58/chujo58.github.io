@@ -1,4 +1,5 @@
 import "../styles/footer.css";
+import "../styles/wigglyDivider.css";
 
 import { useNavigate } from "react-router";
 
@@ -12,6 +13,7 @@ export default function Footer() {
 
     return (
         <footer className="site-footer">
+            <hr className="wiggly-divider site-footer-divider" aria-hidden="true" />
             <div className="site-footer-links">
                 <span className="site-footer-link-item">
                     {footerLeftLinks.map((link) => (

@@ -9,18 +9,9 @@
     padding: 1rem 0 1.5rem;
 }
 
-.site-footer::before {
-    content: '';
-    height: 0.5rem;
+.site-footer-divider {
     position: absolute;
     inset: 0 0 auto;
-    background: var(--mtrl-sys-color-outline);
-    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M-20 4C-12.72 8-7.28 8 0 4S12.72 0 20 4S32.72 8 40 4S52.72 0 60 4' fill='none' stroke='%23000'/%3E%3C/svg%3E");
-    mask: var(--wave) repeat-x left / 40px 0.5rem;
-    -webkit-mask: var(--wave) repeat-x left / 40px 0.5rem;
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
 .site-footer-links a:hover {

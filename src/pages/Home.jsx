@@ -6,6 +6,7 @@ function HomePage() {
         // Header with name and some details about me
         <>
             <AboutMe />
+            <div className="wiggly-divider"></div>
             <HeroCarousel />
         </>
         // List of the projects in Cards.
