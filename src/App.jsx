@@ -7,6 +7,7 @@ import Footer from "./components/Footer.jsx";
 import Loader from "./components/Loader";
 import { Navigation } from "./components/Navigation.jsx";
 import ContextMenu from "./components/SiteOptions.jsx";
+import NotFoundPage from "./pages/NotFound.jsx";
 
 function RouteLoader({ pageReady }) {
     const [timeoutElapsed, setTimeoutElapsed] = useState(false);
@@ -41,6 +42,7 @@ export function App() {
                     {routes.map((route) => (
                         <Route path={route.path} element={route.rootObject} />
                     ))}
+                    <Route path="*" element={<NotFoundPage />} />
                 </Routes>
                 <Footer/>
             </main>
