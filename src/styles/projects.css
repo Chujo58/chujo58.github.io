@@ -146,6 +146,7 @@
 }
 
 .project-card {
+    --project-accent: var(--mtrl-sys-color-primary);
     --project-accent-container: var(--mtrl-sys-color-primary-container);
     --project-on-accent-container: var(--mtrl-sys-color-on-primary-container);
     --project-card-background: color-mix(
@@ -164,9 +165,16 @@
     min-width: 0;
 }
 
-.project-card[data-variant="secondary"] {
+.project-card[data-color-variant="secondary"] {
+    --project-accent: var(--mtrl-sys-color-secondary);
     --project-accent-container: var(--mtrl-sys-color-secondary-container);
     --project-on-accent-container: var(--mtrl-sys-color-on-secondary-container);
+}
+
+.project-card[data-color-variant="tertiary"] {
+    --project-accent: var(--mtrl-sys-color-tertiary);
+    --project-accent-container: var(--mtrl-sys-color-tertiary-container);
+    --project-on-accent-container: var(--mtrl-sys-color-on-tertiary-container);
 }
 
 .project-card::part(card) {
@@ -185,7 +193,7 @@
 }
 
 .project-card::part(header-title) {
-    color: var(--mtrl-sys-color-primary);
+    color: var(--project-accent);
 }
 
 .project-card::part(header-subtitle) {
@@ -288,7 +296,7 @@
     border-radius: 999px;
     background: color-mix(
         in srgb,
-        var(--mtrl-sys-color-secondary-container) 55%,
+        var(--project-accent-container) 55%,
         transparent
     );
     font-size: 0.875rem;

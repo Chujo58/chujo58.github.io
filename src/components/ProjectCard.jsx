@@ -9,7 +9,7 @@ export default function Project({
     subtitle,
     description,
     link,
-    variant,
+    variant: colorVariant = "primary",
     image,
     languageData,
     lastCommitData,
@@ -22,7 +22,11 @@ export default function Project({
     } = lastCommitData;
 
     return (
-        <Card className="project-card" data-variant={variant} variant={variant}>
+        <Card
+            className="project-card"
+            data-color-variant={colorVariant}
+            variant="filled"
+        >
             <div slot="media" className="project-card-media">
                 {image ? (
                     <img src={image} alt={`${title} project preview`} />
