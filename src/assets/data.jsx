@@ -271,3 +271,26 @@ export const credits = [
         ],
     },
 ];
+
+import readroot_png from "./images/readroot.png";
+import bbflow_png from "./images/bbflow.png";
+
+export const projectList = [
+    {
+        title: "ReadROOT",
+        subtitle: "A Python GUI tool to go along CAEN CoMPASS software",
+        description:
+            "ReadROOT is an easy GUI made to read ROOT files created by the CoMPASS software distributed by CAEN. This GUI will also allow the user to plot the different graphs from the CoMPASS software.",
+        link: "https://github.com/Chujo58/ReadROOT/",
+        variant: "primary",
+        image: readroot_png,
+    },
+    {
+        title: "basebandflow",
+        subtitle: "A Python CLI tool to submit jobs for the CHIME baseband pipeline",
+        description: "TEMPTEMPTEP",
+        link: "https://github.com/Chujo58/basebandflow",
+        variant: "secondary",
+        image: bbflow_png,
+    }
+];
