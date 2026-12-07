@@ -218,6 +218,16 @@
     gap: 0.75rem;
 }
 
+.project-last-commit {
+    margin: 0;
+    color: var(--mtrl-sys-color-on-surface-variant);
+    font-size: 0.875rem;
+}
+
+.project-last-commit [role="alert"] {
+    color: var(--mtrl-sys-color-error);
+}
+
 .project-card::part(content) {
     flex: 1;
     font-family: var(--site-body-font);

@@ -1,8 +1,8 @@
 import "../styles/projects.css";
 
 import { Python } from "@thesvg/react";
-import { Card, Search } from "material/react";
-import { useEffect, useState } from "react";
+import { Card, Search, SearchSuggestion } from "material/react";
+import { useEffect, useMemo, useState } from "react";
 
 import { projectList } from "../assets/data";
 import { icons } from "../assets/icons";
@@ -11,7 +11,11 @@ import HoverExtendedFab from "../components/HoverExtendedFab";
 import LanguageIcon from "../components/LanguageIcon";
 import Project from "../components/ProjectCard";
 
-function getGitHubLanguagesApiUrl(repositoryLink) {
+function getGitHubApiRepositoryPath(repositoryLink) {
+    if (typeof repositoryLink !== "string") {
+        throw new Error("Missing GitHub repository URL.");
+    }
+
     const repositoryUrl = new URL(repositoryLink);
     if (
         repositoryUrl.hostname !== "github.com" &&
@@ -27,9 +31,85 @@ function getGitHubLanguagesApiUrl(repositoryLink) {
         throw new Error("The project link does not identify a GitHub repository.");
     }
 
-    return `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
+    return `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
         repository.replace(/\.git$/, ""),
-    )}/languages`;
+    )}`;
+}
+
+async function fetchGitHubApiJson(endpoint, signal) {
+    const response = await fetch(`https://api.github.com${endpoint}`, {
+        headers: {
+            Accept: "application/vnd.github+json",
+        },
+        signal,
+    });
+    if (!response.ok) {
+        throw new Error(
+            `GitHub returned ${response.status} ${response.statusText}.`,
+        );
+    }
+
+    return response.json();
+}
+
+function getSearchSnippet(text, query) {
+    const matchIndex = text.toLowerCase().indexOf(query);
+    if (matchIndex === -1) return text.slice(0, 60);
+
+    const start = Math.max(0, matchIndex - 20);
+    const end = Math.min(text.length, matchIndex + query.length + 40);
+    return `${start > 0 ? "…" : ""}${text.slice(start, end)}${
+        end < text.length ? "…" : ""
+    }`;
+}
+
+function getProjectSearchSuggestions(
+    query,
+    languageDataByProject,
+    availableLanguages,
+    projects,
+) {
+    const projectSuggestions = projects.flatMap((project) => {
+        const languages = languageDataByProject[project.link].languages.map(
+            ({ name }) => name,
+        );
+        const searchableFields = [
+            project.title,
+            project.subtitle,
+            project.description,
+            ...languages,
+        ].filter(Boolean);
+        const matchingField = query
+            ? searchableFields.find((field) =>
+                  field.toLowerCase().includes(query),
+              )
+            : project.title;
+
+        if (!matchingField) return [];
+
+        const titleMatches = project.title.toLowerCase().includes(query);
+        const suggestionText =
+            query && !titleMatches
+                ? `${project.title} — ${getSearchSnippet(matchingField, query)}`
+                : project.title;
+
+        return [
+            {
+                text: suggestionText,
+                value: project.title,
+                group: "Projects",
+            },
+        ];
+    });
+    const languageSuggestions = availableLanguages
+        .filter((language) => language.toLowerCase().includes(query))
+        .map((language) => ({
+            text: language,
+            value: language,
+            group: "Languages",
+        }));
+
+    return [...projectSuggestions, ...languageSuggestions];
 }
 
 export default function ProjectsPage() {
@@ -41,6 +121,15 @@ export default function ProjectsPage() {
             ]),
         ),
     );
+    const [lastCommitDataByProject, setLastCommitDataByProject] = useState(
+        () =>
+            Object.fromEntries(
+                projectList.map(({ link }) => [
+                    link,
+                    { status: "loading", date: null, error: "" },
+                ]),
+            ),
+    );
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedLanguages, setSelectedLanguages] = useState([]);
 
@@ -50,22 +139,10 @@ export default function ProjectsPage() {
         projectList.forEach((project) => {
             const loadLanguages = async () => {
                 try {
-                    const response = await fetch(
-                        getGitHubLanguagesApiUrl(project.link),
-                        {
-                            headers: {
-                                Accept: "application/vnd.github+json",
-                            },
-                            signal: controller.signal,
-                        },
+                    const bytesByLanguage = await fetchGitHubApiJson(
+                        `${getGitHubApiRepositoryPath(project.link)}/languages`,
+                        controller.signal,
                     );
-                    if (!response.ok) {
-                        throw new Error(
-                            `GitHub returned ${response.status} ${response.statusText}.`,
-                        );
-                    }
-
-                    const bytesByLanguage = await response.json();
                     if (
                         !bytesByLanguage ||
                         typeof bytesByLanguage !== "object" ||
@@ -114,21 +191,109 @@ export default function ProjectsPage() {
                 }
             };
 
+            const loadLatestCommit = async () => {
+                try {
+                    const commits = await fetchGitHubApiJson(
+                        `${getGitHubApiRepositoryPath(project.link)}/commits?per_page=1`,
+                        controller.signal,
+                    );
+                    if (!Array.isArray(commits)) {
+                        throw new Error("GitHub returned invalid commit data.");
+                    }
+
+                    const latestCommit = commits[0]?.commit;
+                    if (commits.length > 0 && !latestCommit) {
+                        throw new Error("GitHub returned invalid commit data.");
+                    }
+                    const date =
+                        latestCommit?.author?.date ??
+                        latestCommit?.committer?.date ??
+                        null;
+                    if (
+                        latestCommit &&
+                        (typeof date !== "string" ||
+                            !Number.isFinite(Date.parse(date)))
+                    ) {
+                        throw new Error("GitHub returned an invalid commit date.");
+                    }
+
+                    setLastCommitDataByProject((current) => ({
+                        ...current,
+                        [project.link]: {
+                            status: "loaded",
+                            date,
+                            error: "",
+                        },
+                    }));
+                } catch (error) {
+                    if (controller.signal.aborted) return;
+
+                    setLastCommitDataByProject((current) => ({
+                        ...current,
+                        [project.link]: {
+                            status: "error",
+                            date: null,
+                            error:
+                                error instanceof Error
+                                    ? error.message
+                                    : "An unexpected error occurred.",
+                        },
+                    }));
+                }
+            };
+
             void loadLanguages();
+            void loadLatestCommit();
         });
 
         return () => controller.abort();
     }, []);
 
-    const availableLanguages = [
-        ...new Set(
-            Object.values(languageDataByProject).flatMap(({ languages }) =>
-                languages.map(({ name }) => name),
+    const availableLanguages = useMemo(
+        () =>
+            [
+                ...new Set(
+                    Object.values(languageDataByProject).flatMap(
+                        ({ languages }) => languages.map(({ name }) => name),
+                    ),
+                ),
+            ].sort((languageA, languageB) =>
+                languageA.localeCompare(languageB),
             ),
-        ),
-    ].sort((languageA, languageB) => languageA.localeCompare(languageB));
+        [languageDataByProject],
+    );
+    const projectsSortedByCommitDate = useMemo(() => {
+        const allCommitDatesLoaded = projectList.every(
+            ({ link }) => lastCommitDataByProject[link].status !== "loading",
+        );
+        if (!allCommitDatesLoaded) return projectList;
+
+        return [...projectList].sort((projectA, projectB) => {
+            const dateA = lastCommitDataByProject[projectA.link].date;
+            const dateB = lastCommitDataByProject[projectB.link].date;
+            if (!dateA) return dateB ? 1 : 0;
+            if (!dateB) return -1;
+            return Date.parse(dateB) - Date.parse(dateA);
+        });
+    }, [lastCommitDataByProject]);
     const normalizedSearchTerm = searchTerm.trim().toLowerCase();
-    const filteredProjects = projectList.filter((project) => {
+    const searchSuggestions = useMemo(
+        () =>
+            getProjectSearchSuggestions(
+                normalizedSearchTerm,
+                languageDataByProject,
+                availableLanguages,
+                projectsSortedByCommitDate,
+            ),
+        [
+            availableLanguages,
+            languageDataByProject,
+            normalizedSearchTerm,
+            projectsSortedByCommitDate,
+        ],
+    );
+
+    const filteredProjects = projectsSortedByCommitDate.filter((project) => {
         const { languages } = languageDataByProject[project.link];
         const searchableText = [
             project.title,
@@ -221,7 +386,21 @@ export default function ProjectsPage() {
                             onInput={(event) =>
                                 setSearchTerm(event.detail.value)
                             }
-                        />
+                            onSelect={(event) =>
+                                setSearchTerm(event.detail.value)
+                            }
+                        >
+                            {searchSuggestions.map(
+                                ({ text, value, group }, index) => (
+                                    <SearchSuggestion
+                                        key={`${group}-${value}-${index}`}
+                                        label={text}
+                                        value={value}
+                                        group={group}
+                                    />
+                                ),
+                            )}
+                        </Search>
                     </div>
                     <div className="project-language-filters">
                         <span className="project-filter-label">
@@ -269,6 +448,9 @@ export default function ProjectsPage() {
                                 {...project}
                                 languageData={
                                     languageDataByProject[project.link]
+                                }
+                                lastCommitData={
+                                    lastCommitDataByProject[project.link]
                                 }
                             />
                         ))}

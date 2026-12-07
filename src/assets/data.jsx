@@ -274,6 +274,7 @@ export const credits = [
 
 import readroot_png from "./images/readroot.png";
 import bbflow_png from "./images/bbflow.png";
+import website_png from "./images/website.png";
 
 export const projectList = [
     {
@@ -288,9 +289,17 @@ export const projectList = [
     {
         title: "basebandflow",
         subtitle: "A Python CLI tool to submit jobs for the CHIME baseband pipeline",
-        description: "TEMPTEMPTEP",
+        description: "Some scripts and utilities to submit jobs to workflow for the CHIME baseband-analysis pipeline. This can be expanded to work on any workflow based job that uses YAML files for job configuration.",
         link: "https://github.com/Chujo58/basebandflow",
         variant: "secondary",
         image: bbflow_png,
+    },
+    {
+        title: "This website!",
+        subtitle: "My most up to date website!",
+        description: "This project has been on my todo-list for a long while, but I believe it has come along nicely! I'll keep on adding new things to it and update my photos as I take more!",
+        link: "https://github.com/Chujo58/chujo58.github.io",
+        variant: "primary",
+        image: website_png,
     }
 ];

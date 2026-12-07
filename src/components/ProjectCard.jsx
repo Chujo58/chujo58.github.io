@@ -12,8 +12,14 @@ export default function Project({
     variant,
     image,
     languageData,
+    lastCommitData,
 }) {
     const { status, languages, error } = languageData;
+    const {
+        status: commitStatus,
+        date: lastCommitDate,
+        error: commitError,
+    } = lastCommitData;
 
     return (
         <Card className="project-card" data-variant={variant} variant={variant}>
@@ -45,6 +51,27 @@ export default function Project({
                 {subtitle}
             </span>
             <div className="project-card-content">
+                <p className="project-last-commit">
+                    <strong>Last commit:</strong>{" "}
+                    {commitStatus === "loading" && (
+                        <span role="status">Loading…</span>
+                    )}
+                    {commitStatus === "error" && (
+                        <span role="alert">
+                            Unavailable: {commitError}
+                        </span>
+                    )}
+                    {commitStatus === "loaded" &&
+                        (lastCommitDate ? (
+                            <time dateTime={lastCommitDate}>
+                                {new Intl.DateTimeFormat(undefined, {
+                                    dateStyle: "medium",
+                                }).format(new Date(lastCommitDate))}
+                            </time>
+                        ) : (
+                            <span>No commit history</span>
+                        ))}
+                </p>
                 <div className="project-language-section">
                     <h4>Languages</h4>
                     {status === "loading" && (
